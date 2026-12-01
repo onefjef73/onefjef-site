@@ -46,6 +46,13 @@ const text = (html) =>
 const clip = (s, n) => (s.length <= n ? s : s.slice(0, n - 1).replace(/\s+\S*$/, "") + "…");
 const jsonLd = (o) => JSON.stringify(o, null, 1).replace(/</g, "\\u003c");
 
+// Google needs a time zone when a time is given; a plain date is always valid.
+function isoDate(d) {
+  if (!d) return null;
+  if (/T\d\d:\d\d(:\d\d)?$/.test(d)) return d.slice(0, 10);
+  return d;
+}
+
 function videoIds(url) {
   let m;
   if ((m = url.match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/([0-9a-f]+))?/))) return { kind: "vimeo", id: m[1], hash: m[2] };
@@ -168,7 +175,7 @@ function videoObject(p, pageId) {
     name: p.title,
     description: clip(desc, 500),
     thumbnailUrl: p.thumb ? abs("media/thumbs/" + p.thumb) : undefined,
-    uploadDate: info.uploadDate || undefined,
+    uploadDate: isoDate(info.uploadDate) || undefined,
     duration: info.duration ? isoDuration(info.duration) : undefined,
     embedUrl: playerUrl(p.video),
     url: abs(owner + "/") + "#" + p.id,
@@ -286,7 +293,7 @@ function sitemap() {
           "      <video:description>" + xml(clip(desc, 2000)) + "</video:description>\n" +
           "      <video:player_loc>" + xml(playerUrl(p.video)) + "</video:player_loc>\n" +
           (info.duration ? "      <video:duration>" + Math.round(info.duration) + "</video:duration>\n" : "") +
-          (info.uploadDate ? "      <video:publication_date>" + xml(info.uploadDate) + "</video:publication_date>\n" : "") +
+          (info.uploadDate ? "      <video:publication_date>" + xml(isoDate(info.uploadDate)) + "</video:publication_date>\n" : "") +
           "    </video:video>\n";
       }).join("") +
       "  </url>";
